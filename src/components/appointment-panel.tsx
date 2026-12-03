@@ -39,6 +39,7 @@ import { AppointmentDeliverySection } from "@/components/appointment-delivery";
 import { appointmentNeedsPickup } from "@/domain/pickup";
 import { hasDelivery } from "@/domain/delivery";
 import { Expandable, FIELD, Row, Section } from "@/components/panel-kit";
+import { ReceiptActions } from "@/components/receipt-actions";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { checklistProgress } from "@/domain/vehicle-care";
 import { StatusBadge } from "@/components/status-badge";
@@ -297,6 +298,12 @@ export function AppointmentPanel({
                 />
               )}
             </div>
+          </Section>
+        )}
+
+        {appointment.status !== "cancelled" && (
+          <Section title="Comprobante para el cliente">
+            <ReceiptActions appointmentId={id} code={appointment.code} />
           </Section>
         )}
 

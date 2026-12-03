@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
       "src/components/photo-gallery.tsx",
       "src/components/ticket-line-extras.tsx",
       "src/components/appointment-panel.tsx",
+      "src/server/receipt-image.tsx",
     ],
     rules: { "@next/next/no-img-element": "off" },
   },
