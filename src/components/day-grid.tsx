@@ -36,7 +36,7 @@ export function DayGrid({
   return (
     <div data-grid-scroll className="overflow-x-auto rounded-md border border-hair bg-paper">
       <div
-        className="grid [--lane:12.5rem] [--time:62px] md:min-w-[760px] md:[--lane:0px] md:[--time:76px]"
+        className="grid [--lane:15rem] [--time:58px] md:min-w-[760px] md:[--lane:0px] md:[--time:76px]"
         style={{ gridTemplateColumns: `var(--time) repeat(${technicians.length}, minmax(var(--lane), 1fr))` }}
       >
         <div className="sticky left-0 z-[25] border-b border-hair bg-paper" />
@@ -147,8 +147,8 @@ export function DayGrid({
                     style={{
                       top: toPx(appointment.startMin) + 1,
                       height,
-                      left: `calc(${(column / columns) * 100}% + 6px)`,
-                      width: `calc(${100 / columns}% - 12px)`,
+                      left: `calc(${(column / columns) * 100}% + 4px)`,
+                      width: `calc(${100 / columns}% - 8px)`,
                     }}
                   >
                     <AppointmentTicket
@@ -160,6 +160,7 @@ export function DayGrid({
                       peers={appointments}
                       className="h-full w-full"
                       rugPickup={rugPickup}
+                      showTechnician={false}
                     />
                   </DragTicket>
                 );
