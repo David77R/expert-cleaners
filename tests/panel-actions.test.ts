@@ -3,6 +3,7 @@ import { EXPERT_CLEANERS_COMPANY_ID } from "@/domain/companies";
 import { AGENT_JOSUE } from "@/db/seed-data";
 import { createAppointment, getAppointment } from "@/server/appointments";
 import { executeAction, payloadFromForm } from "@/server/panel-actions";
+import { createVehicle } from "@/server/vehicles";
 import { appointmentInput, createTestDb } from "./helpers";
 
 type Ctx = Awaited<ReturnType<typeof createTestDb>>;
@@ -175,6 +176,57 @@ describe("ejecución de acciones del panel", () => {
     expect(detail.paymentStatus).toBe("paid");
     expect(detail.invoiceStatus).toBe("generated");
     expect(detail.notes).toBe("Perro");
+  });
+
+  it("guarda y quita el vehículo del artículo al actualizar servicios", async () => {
+    const created = await appointment();
+    const vehicle = await createVehicle(ctx.db, EXPERT_CLEANERS_COMPANY_ID, ctx.customer.id, {
+      make: "Honda",
+      model: "CR-V",
+      color: "Negro",
+      size: "suv",
+    });
+
+    const assign = await executeAction(
+      ctx.db,
+      AGENT_JOSUE,
+      created.id,
+      payloadFromForm(
+        "update_items",
+        form({
+          "items.0.serviceId": ctx.services.sofa.id,
+          "items.0.price": "260.00",
+          "items.0.vehicleId": vehicle.id,
+          "items.0.spec.sofaType": "Cuero",
+          "items.0.spec.seats": "3",
+        }),
+        "FL",
+      ),
+    );
+    expect(assign).toEqual({ ok: true });
+    const withVehicle = await getAppointment(ctx.db, EXPERT_CLEANERS_COMPANY_ID, created.id);
+    expect(withVehicle.items[0]?.vehicleId).toBe(vehicle.id);
+    expect(withVehicle.items[0]?.vehicle?.model).toBe("CR-V");
+
+    const clear = await executeAction(
+      ctx.db,
+      AGENT_JOSUE,
+      created.id,
+      payloadFromForm(
+        "update_items",
+        form({
+          "items.0.serviceId": ctx.services.sofa.id,
+          "items.0.price": "260.00",
+          "items.0.vehicleId": "",
+          "items.0.spec.sofaType": "Cuero",
+          "items.0.spec.seats": "3",
+        }),
+        "FL",
+      ),
+    );
+    expect(clear).toEqual({ ok: true });
+    const cleared = await getAppointment(ctx.db, EXPERT_CLEANERS_COMPANY_ID, created.id);
+    expect(cleared.items[0]?.vehicleId).toBeNull();
   });
 
   it("informa si la cita ya no existe o la acción es desconocida", async () => {

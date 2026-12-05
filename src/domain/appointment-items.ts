@@ -217,6 +217,7 @@ export function itemsPayloadFromValues(values: Readonly<Record<string, string>>)
       specs,
       details: cleanDetails(item.details ?? {}),
       ...(priceCents === null ? {} : { priceCents }),
+      ...(item.vehicleId ? { vehicleId: item.vehicleId } : {}),
     };
   });
   const duration = (values.durationMin ?? "").trim();
