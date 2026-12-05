@@ -147,9 +147,7 @@ export function ticketSummary(appointment: TicketAppointmentSource): TicketSumma
   const vehicleValues = items.map((line) => line.vehicle).filter((value): value is string => value !== null);
   const uniqueVehicles = [...new Set(vehicleValues)];
   const sharedVehicle =
-    items.length > 1 && uniqueVehicles.length === 1 && vehicleValues.length === items.length
-      ? uniqueVehicles[0]
-      : null;
+    items.length > 1 && uniqueVehicles.length === 1 && vehicleValues.length === items.length ? uniqueVehicles[0] : null;
 
   const inlineArticle =
     items.find((line) => line.vehicleShort)?.vehicleShort ??
