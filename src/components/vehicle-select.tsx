@@ -69,7 +69,6 @@ export function VehicleSelect({
         return;
       }
       onCreated(body.vehicle);
-      onChange(body.vehicle.id);
       setAdding(false);
       setDraft({ size: "sedan", make: "", model: "", color: "", plate: "" });
     } catch {

@@ -106,6 +106,25 @@ describe("lectura de artículos", () => {
       durationMin: 90,
     });
   });
+
+  it("conserva el vehículo asignado a cada artículo al guardar desde el panel", () => {
+    const vehicleId = "00000000-0000-4000-8000-00000000a111";
+    expect(
+      itemsPayloadFromValues({
+        "items.0.serviceId": "sofa",
+        "items.0.price": "260.00",
+        "items.0.vehicleId": vehicleId,
+        "items.1.serviceId": "carpet",
+        "items.1.price": "80",
+        "items.1.vehicleId": "",
+      }),
+    ).toEqual({
+      items: [
+        { serviceId: "sofa", specs: {}, details: {}, priceCents: 26000, vehicleId },
+        { serviceId: "carpet", specs: {}, details: {}, priceCents: 8000 },
+      ],
+    });
+  });
 });
 
 describe("textos", () => {

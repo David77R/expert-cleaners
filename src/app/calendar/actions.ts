@@ -20,6 +20,8 @@ async function run(id: string, previous: ActionState, action: PanelAction, formD
   );
   revalidatePath("/calendar");
   revalidatePath(`/appointments/${id}/edit`);
+  revalidatePath(`/appointments/${id}/trabajo`);
+  revalidatePath("/tecnico");
   return result.ok
     ? { notice: result.notice, stamp: previous.stamp + 1 }
     : { error: result.error, stamp: previous.stamp };
