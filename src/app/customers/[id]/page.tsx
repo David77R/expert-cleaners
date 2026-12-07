@@ -13,9 +13,9 @@ import { Icon } from "@/components/icons";
 import { CustomerAddresses } from "@/components/customer-addresses";
 import { CustomerAppointmentsTable } from "@/components/customer-appointments-table";
 import { CustomerVehicles } from "@/components/customer-vehicles";
+import { DeleteCustomerForm } from "@/components/delete-customer-form";
 import { MergeCustomerForm } from "@/components/merge-customer-form";
 import { NoteForm } from "@/components/note-form";
-import { deleteCustomerAction } from "@/app/customers/[id]/actions";
 import { getActor, getBrand } from "@/server/auth";
 import { customersByIds, getCustomer, possibleDuplicates } from "@/server/customers";
 import { ContactButtons } from "@/components/contact-buttons";
@@ -58,7 +58,6 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const merged = first(query.aviso) === "unido";
   const adminView = isAdmin(actor);
   const canDelete = adminView;
-  const hasAppointments = customer.appointmentCount > 0;
   const mergeCandidates = adminView ? await possibleDuplicates(getDb(), customer) : [];
   const duplicateIds = justCreated
     ? parseDuplicateIds(first(query.dup), (value) => z.uuid().safeParse(value).success).filter(
@@ -225,41 +224,12 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                   Eliminar cliente
                   <Icon name="right" className="transition-transform group-open:rotate-90" />
                 </summary>
-                <form
-                  action={deleteCustomerAction.bind(null, customer.id)}
-                  className="flex flex-col gap-3 border-t border-hair px-4 py-4"
-                >
-                  {hasAppointments ? (
-                    <>
-                      <p className="rounded-md bg-attention-soft px-3 py-2.5 text-sm text-attention">
-                        Este cliente tiene <strong>{customer.appointmentCount}</strong>{" "}
-                        {customer.appointmentCount === 1 ? "cita" : "citas"}. Se borrarán definitivamente el cliente,
-                        sus direcciones, sus notas y <strong>todas sus citas</strong> con sus fotos, facturas e
-                        historial. No se puede deshacer.
-                      </p>
-                      <label className="flex flex-col gap-1.5 text-sm font-medium">
-                        Para confirmar, escribe su código: {customer.code}
-                        <input
-                          name="confirmCode"
-                          required
-                          autoComplete="off"
-                          placeholder={customer.code}
-                          className="rounded-md border border-hair bg-paper px-3 py-2 text-sm uppercase focus:border-attention focus:outline-none"
-                        />
-                      </label>
-                    </>
-                  ) : (
-                    <p className="text-sm text-soft">
-                      Se borran definitivamente el cliente, sus direcciones y sus notas.
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    className="w-fit rounded-md border border-attention/50 bg-paper px-4 py-2 text-sm font-semibold text-attention transition-colors hover:bg-attention-soft"
-                  >
-                    Sí, eliminar a {fullName}
-                  </button>
-                </form>
+                <DeleteCustomerForm
+                  customerId={customer.id}
+                  customerCode={customer.code}
+                  fullName={fullName}
+                  appointmentCount={customer.appointmentCount}
+                />
               </details>
             )}
           </aside>

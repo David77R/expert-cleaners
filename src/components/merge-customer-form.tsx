@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { mergeCustomerAction, type MergeState } from "@/app/customers/[id]/actions";
+import { forgetTrailPath } from "@/components/back-link";
 import { INPUT } from "@/components/form-kit";
 
 type Candidate = { id: string; code: string; firstName: string; lastName: string };
@@ -16,6 +17,13 @@ export function MergeCustomerForm({
   candidates: Candidate[];
 }) {
   const [state, action, pending] = useActionState(mergeCustomerAction.bind(null, customerId), {} as MergeState);
+  const targetId = state.targetId;
+
+  useEffect(() => {
+    if (!targetId) return;
+    forgetTrailPath(`/customers/${customerId}`);
+    window.location.replace(`/customers/${targetId}?aviso=unido`);
+  }, [targetId, customerId]);
 
   return (
     <form action={action} className="flex flex-col gap-3 border-t border-hair px-4 py-4">
@@ -50,10 +58,10 @@ export function MergeCustomerForm({
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || Boolean(targetId)}
         className="w-fit rounded-md border border-attention/50 bg-paper px-4 py-2 text-sm font-semibold text-attention transition-colors hover:bg-attention-soft disabled:opacity-60"
       >
-        {pending ? "Uniendo…" : "Unir y eliminar " + customerCode}
+        {pending || targetId ? "Uniendo…" : "Unir y eliminar " + customerCode}
       </button>
     </form>
   );
