@@ -43,11 +43,17 @@ export async function addNote(customerId: string, previous: NoteState, formData:
   return { version: previous.version + 1 };
 }
 
-export async function deleteCustomerAction(customerId: string, formData: FormData): Promise<void> {
+export type DeleteCustomerState = { ok?: true; error?: string };
+
+export async function deleteCustomerAction(
+  customerId: string,
+  _previous: DeleteCustomerState,
+  formData: FormData,
+): Promise<DeleteCustomerState> {
   const actor = await getActor();
   if (!actor) redirect("/login");
-  if (!isAdmin(actor)) redirect(`/customers/${customerId}`);
-  if (!z.uuid().safeParse(customerId).success) redirect("/customers");
+  if (!isAdmin(actor)) return { error: "Solo el súper admin puede eliminar clientes." };
+  if (!z.uuid().safeParse(customerId).success) return { ok: true };
 
   let storage: ReturnType<typeof getPhotoStorage> | undefined;
   try {
@@ -62,20 +68,20 @@ export async function deleteCustomerAction(customerId: string, formData: FormDat
       storage,
     });
   } catch (error) {
-    if (!(error instanceof DomainError)) console.error(error);
-    const code = error instanceof DomainError && error.code === "confirmation_required" ? "confirmar" : "no-eliminado";
-    redirect(`/customers/${customerId}?error=${code}`);
+    if (error instanceof DomainError && error.code === "not_found") return { ok: true };
+    if (error instanceof DomainError) return { error: error.message };
+    console.error(error);
+    return { error: "No se pudo eliminar el cliente. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/customers");
-  redirect("/customers?aviso=eliminado");
+  return { ok: true };
 }
 
-export type MergeState = { error?: string };
+export type MergeState = { error?: string; targetId?: string };
 
 export async function mergeCustomerAction(
   customerId: string,
-  previous: MergeState,
+  _previous: MergeState,
   formData: FormData,
 ): Promise<MergeState> {
   const actor = await getActor();
@@ -101,9 +107,7 @@ export async function mergeCustomerAction(
     return { error: "No se pudieron unir los clientes. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/customers");
-  revalidatePath("/calendar");
-  redirect(`/customers/${targetId}?aviso=unido`);
+  return { targetId };
 }
 
 function addressFromForm(formData: FormData, defaultState: string) {

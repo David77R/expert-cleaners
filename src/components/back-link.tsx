@@ -23,6 +23,10 @@ function writeTrail(trail: string[]) {
   } catch {}
 }
 
+export function forgetTrailPath(path: string) {
+  writeTrail(readTrail().filter((entry) => entry !== path));
+}
+
 export function NavigationTrail() {
   const pathname = usePathname();
   useEffect(() => {
